@@ -121,9 +121,9 @@ esp_err_t mount_sd(void) {
         s_spi_bus_inited = true;
 
         // Activar pull-ups internos en los pines SPI
-        // gpio_set_pull_mode(PIN_NUM_MISO, GPIO_PULLUP_ONLY);
-        // gpio_set_pull_mode(PIN_NUM_MOSI, GPIO_PULLUP_ONLY);
-        // gpio_set_pull_mode(PIN_NUM_CLK, GPIO_PULLUP_ONLY);
+        gpio_set_pull_mode(PIN_NUM_MISO, GPIO_PULLUP_ONLY);
+        gpio_set_pull_mode(PIN_NUM_MOSI, GPIO_PULLUP_ONLY);
+        gpio_set_pull_mode(PIN_NUM_CLK, GPIO_PULLUP_ONLY);
     }
 
     // Configuración del dispositivo SPI para la tarjeta SD
