@@ -99,6 +99,7 @@ esp_err_t mount_sd(void) {
     }
 
     host = (sdmmc_host_t)SDSPI_HOST_DEFAULT();
+    host.slot = SPI3_HOST;
     host.max_freq_khz = 4000;
 
     spi_bus_config_t bus_cfg = {
@@ -120,9 +121,9 @@ esp_err_t mount_sd(void) {
         s_spi_bus_inited = true;
 
         // Activar pull-ups internos en los pines SPI
-        gpio_set_pull_mode(PIN_NUM_MISO, GPIO_PULLUP_ONLY);
-        gpio_set_pull_mode(PIN_NUM_MOSI, GPIO_PULLUP_ONLY);
-        gpio_set_pull_mode(PIN_NUM_CLK, GPIO_PULLUP_ONLY);
+        // gpio_set_pull_mode(PIN_NUM_MISO, GPIO_PULLUP_ONLY);
+        // gpio_set_pull_mode(PIN_NUM_MOSI, GPIO_PULLUP_ONLY);
+        // gpio_set_pull_mode(PIN_NUM_CLK, GPIO_PULLUP_ONLY);
     }
 
     // Configuración del dispositivo SPI para la tarjeta SD

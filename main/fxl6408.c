@@ -17,7 +17,7 @@ static const char *TAG = "fxl6408";
 #define FXL6408_REG_PULL_ENABLE   0x09
 #define FXL6408_REG_PULL_SELECT   0x0B
 #define FXL6408_REG_INPUT_STATUS  0x0F
-#define FXL6408_I2C_SCL_SPEED_HZ  400000 // 400 kHz
+#define FXL6408_I2C_SCL_SPEED_HZ  1000000 // 400 kHz
 
 struct fxl6408_dev_t {
     i2c_master_dev_handle_t i2c_dev;
