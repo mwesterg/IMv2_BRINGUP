@@ -41,6 +41,18 @@ static bool s_sd_mounted = false;
 static fxl6408_handle_t s_fxl_dev = NULL;
 static const char *TAG = "nebulaedge_microsd";
 
+
+
+/*
+    * Función wrapper del linker para gpio_set_level.
+    * EN el CMAKE de este proyecto se ha definido la opción -Wl,--wrap=gpio_set_level
+    * Esto hace que todas las llamadas a gpio_set_level() se redirijan a __wrap_gpio_set_level().
+    * La función __wrap_gpio_set_level() puede decidir si llama a la función real __real_gpio_set_level() o hace otra cosa.
+    * En este caso, si el número de GPIO es > 99, (100 + n) corresponde al pin n del extensor IO FXL6408, y se llama a fxl6408_set_output() para manejar el pin virtual.
+    * Si el número de GPIO es <= 99, se llama a la función real __real_gpio_set_level() para manejar el pin físico.
+*/
+
+
 /* Declaración de la función real de ESP-IDF */
 esp_err_t __real_gpio_set_level(gpio_num_t gpio_num, uint32_t level);
 
@@ -71,6 +83,7 @@ esp_err_t __wrap_gpio_set_level(gpio_num_t gpio_num, uint32_t level)
 bool is_sd_mounted(void) {
     return s_sd_mounted;
 }
+
 
 /* Monta la tarjeta SD en /sdcard asignando recursos correspondientes. */
 esp_err_t mount_sd(void) {
