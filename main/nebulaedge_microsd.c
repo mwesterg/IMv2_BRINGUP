@@ -32,6 +32,8 @@
 #define FORMAT_IF_MOUNT_FAILED              true
 #define SD_NEAR_FULL_THRESHOLD_BYTES        (128ULL * 1024 * 1000)
 
+#define VIRTUAL_GPIO_NUM(n)                     ((gpio_num_t)(GPIO_EXTENDER_BASE + (n)))
+
 static sdmmc_card_t *card = NULL;
 static sdmmc_host_t host;
 static bool s_spi_bus_inited = false;
@@ -48,7 +50,7 @@ esp_err_t __real_gpio_set_level(gpio_num_t gpio_num, uint32_t level);
 esp_err_t __wrap_gpio_set_level(gpio_num_t gpio_num, uint32_t level)
 {
     if ((int)gpio_num > 99) {
-        uint8_t pin = (uint8_t)((int)gpio_num - 100);
+        uint8_t pin = (uint8_t)((int)gpio_num - GPIO_EXTENDER_BASE);
         ESP_LOGD(TAG, "__wrap_gpio_set_level called for virtual pin %d (FXL6408 IO%d) -> level %ld",
                  (int)gpio_num, pin, (long)level);
         if (s_fxl_dev) {
@@ -133,7 +135,7 @@ esp_err_t mount_sd(void) {
     // Configuración del dispositivo SPI para la tarjeta SD
     // Asignamos GPIO (100 + FXL_CS_PIN) para que __wrap_gpio_set_level gestione el pin CS vía FXL6408
     sdspi_device_config_t slot_config = SDSPI_DEVICE_CONFIG_DEFAULT();
-    slot_config.gpio_cs = (gpio_num_t)(GPIO_EXTENDER_BASE + FXL_CS_PIN);
+    slot_config.gpio_cs = VIRTUAL_GPIO_NUM(FXL_CS_PIN);
     slot_config.host_id = host.slot;
 
     // Opciones para el sistema de archivos
