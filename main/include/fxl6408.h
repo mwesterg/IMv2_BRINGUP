@@ -164,6 +164,33 @@ esp_err_t fxl6408_set_output_type_register(fxl6408_handle_t handle, uint8_t valu
 esp_err_t fxl6408_set_output_state_register(fxl6408_handle_t handle, uint8_t value);
 
 /**
+ * @brief Read the pull-select register.
+ *
+ * @param handle The device handle.
+ * @param out_pull_select Pointer to store the pull-select register value.
+ * @return ESP_OK on success, or an error code otherwise.
+ */
+esp_err_t fxl6408_read_pull_select_register(fxl6408_handle_t handle, uint8_t *out_pull_select);
+
+/**
+ * @brief Set the pull-enable register.
+ *
+ * @param handle The device handle.
+ * @param value The value to write to the pull-enable register (1 = enable, 0 = disable).
+ * @return ESP_OK on success, or an error code otherwise.
+ */
+esp_err_t fxl6408_set_pull_enable_register(fxl6408_handle_t handle, uint8_t value);
+
+/**
+ * @brief Set the pull-select register.
+ *
+ * @param handle The device handle.
+ * @param value The value to write to the pull-select register (1 = pull-up, 0 = pull-down).
+ * @return ESP_OK on success, or an error code otherwise.
+ */
+esp_err_t fxl6408_set_pull_select_register(fxl6408_handle_t handle, uint8_t value);
+
+/**
  * @brief High-level initialization for the FXL6408.
  *
  * This function initializes the I2C bus, creates the FXL6408 device,

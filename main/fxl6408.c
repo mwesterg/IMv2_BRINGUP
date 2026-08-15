@@ -229,6 +229,12 @@ esp_err_t fxl6408_read_pull_enable_register(fxl6408_handle_t handle, uint8_t *ou
     return fxl6408_read_reg(handle, FXL6408_REG_PULL_ENABLE, out_pull_enable);
 }
 
+esp_err_t fxl6408_read_pull_select_register(fxl6408_handle_t handle, uint8_t *out_pull_select)
+{
+    if (!handle || !out_pull_select) return ESP_ERR_INVALID_ARG;
+    return fxl6408_read_reg(handle, FXL6408_REG_PULL_SELECT, out_pull_select);
+}
+
 esp_err_t fxl6408_set_direction_register(fxl6408_handle_t handle, uint8_t value)
 {
     if (!handle) return ESP_ERR_INVALID_ARG;
@@ -246,6 +252,18 @@ esp_err_t fxl6408_set_output_state_register(fxl6408_handle_t handle, uint8_t val
     if (!handle) return ESP_ERR_INVALID_ARG;
     handle->output_state = value;
     return fxl6408_write_reg(handle, FXL6408_REG_OUTPUT_STATE, value);
+}
+
+esp_err_t fxl6408_set_pull_enable_register(fxl6408_handle_t handle, uint8_t value)
+{
+    if (!handle) return ESP_ERR_INVALID_ARG;
+    return fxl6408_write_reg(handle, FXL6408_REG_PULL_ENABLE, value);
+}
+
+esp_err_t fxl6408_set_pull_select_register(fxl6408_handle_t handle, uint8_t value)
+{
+    if (!handle) return ESP_ERR_INVALID_ARG;
+    return fxl6408_write_reg(handle, FXL6408_REG_PULL_SELECT, value);
 }
 
 fxl6408_handle_t fxl6408_init(void)
@@ -272,11 +290,10 @@ fxl6408_handle_t fxl6408_init(void)
     ESP_ERROR_CHECK(fxl6408_create(&cfg, &fxl_dev));
     vTaskDelay(pdMS_TO_TICKS(10)); // Wait for device to stabilize
 
-    // Configure extender pins for SPI CS and peripheral power/enables
-    uint8_t direction_mask = 0xFF; // P0, P4, P5, P6, P7 as outputs
-    ESP_ERROR_CHECK(fxl6408_set_direction_register(fxl_dev, direction_mask));
-    ESP_ERROR_CHECK(fxl6408_set_output_type_register(fxl_dev, 0x00)); // All push-pull
-    ESP_ERROR_CHECK(fxl6408_set_output_state_register(fxl_dev, 0x00)); // P6 high (CS inactive), P0/P4/P5/P7 low (enable power/peripherals)
+    // Configure extender pins to initiate all pins in input state pull down
+    ESP_ERROR_CHECK(fxl6408_set_direction_register(fxl_dev, 0x00));   // 0x00: All pins configured as inputs
+    ESP_ERROR_CHECK(fxl6408_set_pull_enable_register(fxl_dev, 0xFF));  // 0xFF: Enable pull resistors on all pins
+    ESP_ERROR_CHECK(fxl6408_set_pull_select_register(fxl_dev, 0x00));  // 0x00: Select pull-down resistors on all pins
 
     return fxl_dev;
 }

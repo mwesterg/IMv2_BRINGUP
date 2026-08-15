@@ -91,11 +91,15 @@ esp_err_t mount_sd(void) {
         }
     }
 
-    // Configurar el pin CS en el extensor IO (IO0) como salida en HIGH (desactivado)
-    ret = fxl6408_config_output(s_fxl_dev, FXL_CS_PIN, true, false);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to configure FXL6408 CS pin %d: %s", FXL_CS_PIN, esp_err_to_name(ret));
-        return ret;
+    // Configurar el pin CS en el extensor IO (IO0) y los pines IO 4, 6 y 7 como salidas en HIGH para desactivar otros dispositivos SPI
+    const uint8_t fxl_output_high_pins[] = {FXL_CS_PIN, 4, 6, 7};
+    for (size_t i = 0; i < sizeof(fxl_output_high_pins) / sizeof(fxl_output_high_pins[0]); i++) {
+        uint8_t pin = fxl_output_high_pins[i];
+        ret = fxl6408_config_output(s_fxl_dev, pin, true, false);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to configure FXL6408 pin %d as output high: %s", pin, esp_err_to_name(ret));
+            return ret;
+        }
     }
 
     host = (sdmmc_host_t)SDSPI_HOST_DEFAULT();
