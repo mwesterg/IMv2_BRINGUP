@@ -1,0 +1,20 @@
+dependencies:
+  espressif/ksz8851snl:
+    component_hash: 248c4eafb0359941810a304f197ec9c3a5a898a89d18a12dae29343ad869f6bd
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=6.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.2.0
+  idf:
+    source:
+      type: idf
+    version: 6.0.2
+direct_dependencies:
+- espressif/ksz8851snl
+manifest_hash: 303e73a31e82cb9f5751ef9a03bd22274d69d9607d8250aa5121dfa46f6db0ff
+target: esp32s3
+version: 3.0.0

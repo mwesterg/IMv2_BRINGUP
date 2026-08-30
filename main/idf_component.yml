@@ -1,0 +1,2 @@
+dependencies:
+  espressif/ksz8851snl: "^1.0.0"

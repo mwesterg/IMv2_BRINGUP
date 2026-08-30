@@ -3,5 +3,5 @@
 cmake_minimum_required(VERSION 3.22)
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
-idf_build_set_property(LINK_OPTIONS "-Wl,--wrap=gpio_set_level" APPEND)
+idf_build_set_property(LINK_OPTIONS "-Wl,--wrap=gpio_set_level" "-Wl,-u,__wrap_gpio_set_level" APPEND)
 project(IMv2_BRINGUP)

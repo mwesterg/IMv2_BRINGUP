@@ -12,4 +12,7 @@ esp_err_t format_sd_if_no_space(void);
 esp_err_t unmount_sd(void);
 bool is_sd_mounted(void);
 
+
+void sdTest(void);
+
 #endif
