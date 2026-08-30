@@ -1,2 +1,4 @@
 dependencies:
   espressif/ksz8851snl: "^1.0.0"
+  espressif/esp-dsp: "^1.5.0"
+
