@@ -5,6 +5,7 @@
 #include "driver/gpio.h"
 #include "nebulaedge_microsd.h"
 #include "EthTest.h"
+#include "mic_fft_task.h"
 #include "freertos/FreeRTOS.h"
 
 /* Force linker to extract nebulaedge_microsd.c.obj from libmain.a when sdTest() is unused */
@@ -20,12 +21,15 @@ void app_main(void)
 
     ESP_LOGI(TAG, "Starting Ethernet Test...");
     EthTest();
-   
+
+    // ESP_LOGI(TAG, "Starting ICS40618 Mic FFT Task...");
+    // mic_fft_task_start(16000, 512);
 
     while (1)
     {
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
-    
+
 }
+
 

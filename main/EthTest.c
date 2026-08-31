@@ -9,6 +9,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <inttypes.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_netif.h"
@@ -72,7 +73,7 @@ void EthTest(void)
     eth_mac_config_t mac_config = ETH_MAC_DEFAULT_CONFIG();
     eth_phy_config_t phy_config = ETH_PHY_DEFAULT_CONFIG();
     phy_config.phy_addr = ETH_PHY_ADDR;
-    phy_config.reset_gpio_num = PIN_ETH_RST;
+    phy_config.reset_gpio_num = PIN_ETH_RST;  // GPIO 46 releases KSZ8851SNL hardware reset
 
     // Configure SPI device for KSZ8851SNL
     spi_device_interface_config_t devcfg = {
@@ -83,7 +84,8 @@ void EthTest(void)
     };
 
     eth_ksz8851snl_config_t ksz8851snl_config = ETH_KSZ8851SNL_DEFAULT_CONFIG(ETH_SPI_HOST, &devcfg);
-    ksz8851snl_config.int_gpio_num = PIN_ETH_INT;
+    ksz8851snl_config.int_gpio_num = -1;     // Set to -1 for polling mode (bypasses INT pin)
+    ksz8851snl_config.poll_period_ms = 50;   // Poll link/RX state every 50ms
 
     // Create MAC instance
     esp_eth_mac_t *mac = esp_eth_mac_new_ksz8851snl(&ksz8851snl_config, &mac_config);
@@ -105,7 +107,39 @@ void EthTest(void)
     // 9. Start the Ethernet driver state machine
     ESP_ERROR_CHECK(esp_eth_start(eth_handle));
 
+    // 10. Spawn diagnostic monitoring task to report PHY status every 3 seconds
+    xTaskCreate(eth_monitor_task, "eth_monitor", 3072, eth_handle, 5, NULL);
+
     ESP_LOGI(TAG, "Ethernet Test Initialized. Waiting for connection...");
+}
+
+static void eth_monitor_task(void *pvParameters)
+{
+    esp_eth_handle_t eth_handle = (esp_eth_handle_t)pvParameters;
+    while (1) {
+        vTaskDelay(pdMS_TO_TICKS(3000));
+        uint32_t bmsr = 0, bmcr = 0, phyid1 = 0, phyid2 = 0;
+        esp_eth_phy_reg_rw_data_t rw;
+
+        rw.reg_addr = 0x00; // BMCR
+        rw.reg_value_p = &bmcr;
+        esp_eth_ioctl(eth_handle, ETH_CMD_READ_PHY_REG, &rw);
+
+        rw.reg_addr = 0x01; // BMSR
+        rw.reg_value_p = &bmsr;
+        esp_eth_ioctl(eth_handle, ETH_CMD_READ_PHY_REG, &rw);
+
+        rw.reg_addr = 0x02; // PHYID1
+        rw.reg_value_p = &phyid1;
+        esp_eth_ioctl(eth_handle, ETH_CMD_READ_PHY_REG, &rw);
+
+        rw.reg_addr = 0x03; // PHYID2
+        rw.reg_value_p = &phyid2;
+        esp_eth_ioctl(eth_handle, ETH_CMD_READ_PHY_REG, &rw);
+
+        ESP_LOGI(TAG, "[PHY DIAG] BMCR=0x%04" PRIx32 " BMSR=0x%04" PRIx32 " (LinkStatus=%d AutoNegoComp=%d) PHYID=0x%04" PRIx32 ":0x%04" PRIx32,
+                 bmcr, bmsr, (bmsr & (1 << 2)) ? 1 : 0, (bmsr & (1 << 5)) ? 1 : 0, phyid1, phyid2);
+    }
 }
 
 /**
